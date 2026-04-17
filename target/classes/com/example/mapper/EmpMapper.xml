@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--使用动态SQL来进行更灵活的动态更新，改了哪个就去修改哪个值-->
+<mapper namespace="com.example.mapper.EmpMapper">
+    <update id="update">
+        update emp
+        <set>
+            <if test="username != null">
+                username = #{username},
+            </if>
+            <if test="password != null">
+                password = #{password},
+            </if>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="gender != null">
+                gender = #{gender},
+            </if>
+            <if test="phone != null">
+                phone = #{phone},
+            </if>
+            <if test="job != null">
+                job = #{job},
+            </if>
+            <if test="salary != null">
+                salary = #{salary},
+            </if>
+            <if test="image != null">
+                image = #{image},
+            </if>
+            <if test="entryDate != null">
+                entry_date = #{entryDate},
+            </if>
+            <if test="deptId != null">
+                dept_id = #{deptId},
+            </if>
+
+        </set>
+        where id = #{id}
+    </update>
+
+    <!-- 查询所有员工列表（带部门名称） -->
+    <!-- <where>标签可以去除语句中多余的AND，当if条件全不满足时，还会去除where关键字 -->
+    <select id="list" resultType="com.example.pojo.Emp">
+        select e.*, d.name deptName from emp as e left join dept as d on e.dept_id = d.id
+        <where>
+            <if test="name != null and name != ''">
+                and e.name like concat('%',#{name},'%')
+            </if>
+            <if test="gender != null">
+                and e.gender = #{gender}
+            </if>
+            <if test="begin!= null and end != null">
+                and e.entry_date between #{begin} and #{end}
+            </if>
+        </where>
+        order by e.update_time desc
+    </select>
+    <!--采用手动封装结果集，因为如果使用mybatis自动封装，一个员工如果有两条工作经历，就会封装两条数据，导致结果集重复。手动封装结果集，
+    将结果集封装成对象，对象中包含一个集合，集合中存放结果集的记录。-->
+    <resultMap id="emResultMap" type="com.example.pojo.Emp">
+        <id column="id" property="id" />
+        <result column="username" property="username" />
+        <result column="password" property="password" />
+        <result column="name" property="name" />
+        <result column="gender" property="gender" />
+        <result column="phone" property="phone" />
+        <result column="job" property="job" />
+        <result column="salary" property="salary" />
+        <result column="image" property="image" />
+        <result column="entry_date" property="entryDate" />
+        <result column="dept_id" property="deptId" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+
+        <!--封装exprList-->
+        <collection property="exprList" ofType="com.example.pojo.EmpExpr">
+            <id column="ee_id" property="id"/>
+            <result column="ee_company" property="company"/>
+            <result column="ee_job" property="job"/>
+            <result column="ee_begin" property="begin"/>
+            <result column="ee_end" property="end"/>
+            <result column="ee_empid" property="empId"/>
+        </collection>
+    </resultMap>
+
+    <select id="getInfo" resultMap="emResultMap">
+        select e.*,
+               ee.begin ee_begin,
+               ee.end ee_end,
+               ee.company ee_company,
+               ee.job ee_job,
+               ee.emp_id ee_empid,
+               ee.id ee_id
+        from emp e
+        left join emp_expr ee on e.id = ee.emp_id
+        where e.id = #{id}
+    </select>
+
+
+    <!--<select id="countEmpJobData" resultType="java.util.Map">
+        select
+        (case job when 1 then '班主任'
+        when 2 then '讲师'
+        when 3 then '学工主管'
+        when 4 then '教研主管'
+        when 5 then '咨询师'
+        else '其他' end)  pos,
+        count(*) total
+        from emp group by job
+        order by total
+    </select>-->
+    <!--流程：1.先按照job的值进行分组
+             2. 执行casewhen语句，将job值转换为字符串
+             3. 在每个组里面进行统计
+             4. 排序-->
+
+    <!-- ... existing code ... -->
+
+    <select id="countEmpJobData" resultType="java.util.Map">
+        select pos, count(*) as total
+        from (
+        select
+        (case job when 1 then '班主任'
+        when 2 then '讲师'
+        when 3 then '学工主管'
+        when 4 then '教研主管'
+        when 5 then '咨询师'
+        else '其他' end) as pos
+        from emp
+        ) as temp
+        group by pos
+        order by total desc
+    </select>
+<!--    这种写法先转化，再分组，最后再统计，这样就不会出现有多个其他组的问题-->
+
+    <!-- ... existing code ... -->
+
+
+    <delete id="delete">
+        delete from emp where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 统计员工的性别信息 -->
+    <select id="countEmpGenderData" resultType="java.util.Map">
+        select
+        if(gender = 1, '男', '女') as name,
+        count(*) as value
+        from emp group by gender ;
+    </select>
+
+
+
+</mapper>
