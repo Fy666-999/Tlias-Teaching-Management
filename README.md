@@ -49,17 +49,7 @@
 
 ## 📦 项目结构
 
-src/main/java/com/example/
-├── controller/ # RESTful API 控制器
-├── service/ # 业务逻辑层（接口 + 实现） 
-├── mapper/ # MyBatis Mapper（接口 + XML） 
-├── pojo/ # 实体类 + VO + DTO
-├── filter/ # TokenFilter（JWT 验证） 
-├── aop/ # OperationLogAspect + LoginLogAspect 
-├── util/ # JwtUtils, CurrentHolder, JwtContext, AliyunOSSOperator
-├── anno/ # @Log 自定义注解 
-└── exception/ # GlobalExceptionHandler
-
+src/main/java/com/example/ ├── controller/ # RESTful API 控制器 ├── service/ # 业务逻辑层（接口 + 实现） ├── mapper/ # MyBatis Mapper（接口 + XML） ├── pojo/ # 实体类 + VO + DTO ├── filter/ # TokenFilter（JWT 验证） ├── aop/ # OperationLogAspect + LoginLogAspect ├── util/ # JwtUtils, CurrentHolder, JwtContext, AliyunOSSOperator ├── anno/ # @Log 自定义注解 └── exception/ # GlobalExceptionHandler
 
 ## 🛠️ 快速启动
 
@@ -126,15 +116,7 @@ public Object around(ProceedingJoinPoint joinPoint) throws Throwable
 
 xml 
 
-<select id="list" resultType="Emp">
-SELECT * FROM emp 
-<where>
-<if test="name != null and name != ''">
-AND name LIKE CONCAT('%', #{name}, '%') </if> 
-<if test="gender != null"> AND gender = #{gender} 
-</if> 
-</where> 
-ORDER BY create_time DESC </select>
+<select id="list" resultType="Emp"> SELECT * FROM emp <where> <if test="name != null and name != ''"> AND name LIKE CONCAT('%', #{name}, '%') </if> <if test="gender != null"> AND gender = #{gender} </if> </where> ORDER BY create_time DESC </select>
 
 
 
